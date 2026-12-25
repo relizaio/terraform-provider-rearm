@@ -103,6 +103,13 @@ change"). Provider-level provenance, such as a new commit on every CI run, is no
 plans nothing by itself. The block is called `provenance` rather than `source` because Terraform
 reserves `source` in provider blocks.
 
+### Medical device setup
+
+`rearm_component` takes an optional `medical_device` block (the CATALOG `medicalDevice` block): the device
+profile (`issuing_agency`, `udi_bearing`, the GUDID defaults), the support window dates and, on a product
+with ReARM Pro, the FDA premarket answer and SBOM recipe. The block declares the profile whole, and
+`terraform import` reads no block: see `docs/resources/component.md` before the first apply.
+
 ### API keys and their secrets
 
 `rearm_api_key` declares a FREEFORM key's identity and settings -- its permissions, notes, status,
