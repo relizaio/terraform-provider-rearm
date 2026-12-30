@@ -29,22 +29,23 @@ type componentResource struct {
 }
 
 type componentModel struct {
-	ID                      types.String `tfsdk:"id"`
-	Name                    types.String `tfsdk:"name"`
-	Type                    types.String `tfsdk:"type"`
-	Kind                    types.String `tfsdk:"kind"`
-	VersionSchema           types.String `tfsdk:"version_schema"`
-	MarketingVersionSchema  types.String `tfsdk:"marketing_version_schema"`
-	VersionType             types.String `tfsdk:"version_type"`
-	FeatureBranchVersioning types.String `tfsdk:"feature_branch_versioning"`
-	DefaultBranch           types.String `tfsdk:"default_branch"`
-	VcsURI                  types.String `tfsdk:"vcs_uri"`
-	VcsType                 types.String `tfsdk:"vcs_type"`
-	RepoPath                types.String `tfsdk:"repo_path"`
-	Nature                  types.String `tfsdk:"nature"`
-	DeviceClass             types.String `tfsdk:"device_class"`
-	BranchSuffixMode        types.String `tfsdk:"branch_suffix_mode"`
-	Source                  *sourceModel `tfsdk:"provenance"`
+	ID                      types.String        `tfsdk:"id"`
+	Name                    types.String        `tfsdk:"name"`
+	Type                    types.String        `tfsdk:"type"`
+	Kind                    types.String        `tfsdk:"kind"`
+	VersionSchema           types.String        `tfsdk:"version_schema"`
+	MarketingVersionSchema  types.String        `tfsdk:"marketing_version_schema"`
+	VersionType             types.String        `tfsdk:"version_type"`
+	FeatureBranchVersioning types.String        `tfsdk:"feature_branch_versioning"`
+	DefaultBranch           types.String        `tfsdk:"default_branch"`
+	VcsURI                  types.String        `tfsdk:"vcs_uri"`
+	VcsType                 types.String        `tfsdk:"vcs_type"`
+	RepoPath                types.String        `tfsdk:"repo_path"`
+	Nature                  types.String        `tfsdk:"nature"`
+	DeviceClass             types.String        `tfsdk:"device_class"`
+	BranchSuffixMode        types.String        `tfsdk:"branch_suffix_mode"`
+	MedicalDevice           *medicalDeviceModel `tfsdk:"medical_device"`
+	Source                  *sourceModel        `tfsdk:"provenance"`
 }
 
 func NewComponentResource() resource.Resource { return &componentResource{} }
@@ -65,7 +66,8 @@ func (r *componentResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 		Description: "A ReARM component or product, identified by name within the organization of the API key. " +
 			"Attributes left unset are not managed by Terraform and keep whatever ReARM has.",
 		Attributes: map[string]schema.Attribute{
-			"provenance": resourceSourceAttribute(),
+			"provenance":     resourceSourceAttribute(),
+			"medical_device": medicalDeviceAttribute(),
 			"id": schema.StringAttribute{Computed: true, Description: "Same as name.",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 			"name": schema.StringAttribute{Required: true, Description: "Component name, unique in the organization.",
@@ -112,6 +114,7 @@ func (m *componentModel) toSpec() *catalog.CatalogFile {
 		Nature:                  optEnum[rearm.ComponentNature](m.Nature),
 		DeviceClass:             optEnum[rearm.DeviceClass](m.DeviceClass),
 		BranchSuffixMode:        optEnum[rearm.BranchSuffixMode](m.BranchSuffixMode),
+		MedicalDevice:           m.MedicalDevice.toInput(),
 	}
 	f := false
 	return &catalog.CatalogFile{CatalogSpecInput: rearm.CatalogSpecInput{
@@ -160,6 +163,7 @@ func (r *componentResource) read(ctx context.Context, m *componentModel, diags *
 		m.Nature = strOrNull(c.Nature)
 		m.DeviceClass = strOrNull(c.DeviceClass)
 		m.BranchSuffixMode = strOrNull(c.BranchSuffixMode)
+		m.MedicalDevice = readMedicalDevice(m.MedicalDevice, c.MedicalDevice)
 		return true
 	}
 	return false

@@ -7,7 +7,7 @@ toolchain go1.26.10
 require (
 	github.com/hashicorp/terraform-plugin-framework v1.19.0
 	github.com/hashicorp/terraform-plugin-go v0.31.0
-	github.com/relizaio/rearm-client-go v0.10.1-0.20261110185926-8e37c2ecba65
+	github.com/relizaio/rearm-client-go v0.15.1-0.20261225221745-d5a85418288d
 )
 
 require (
